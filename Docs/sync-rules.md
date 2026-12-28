@@ -1,5 +1,9 @@
 # 데이터 동기화 규칙
 
+작업 시작·재개·복구 시 [MEMEMO Google 메모 동기화 공통 기준](../../docs/MEMEMO_GOOGLE_SYNC.md)을 먼저 확인한다. 이 문서가 MEMEMO Lead의 단일 기준이다. 단독 작업본에서는 등록된 허브의 `MEMEMO-DEV/docs/MEMEMO_GOOGLE_SYNC.md`를 찾는다.
+
+모든 제품에서 Google 로그인이 MEMEMO 로그인이다. 같은 계정의 갱신·복원에는 계정 재선택이나 추가 인증을 요구하지 않는다. 메모 전송 규칙은 PC·Android 메메모에만 적용한다. 메머니 장부는 기존 저장소와 권한을 유지한다.
+
 MyWallet의 기준 저장소는 Cloudflare D1이다. 브라우저 localStorage와 Wrangler 로컬 D1은 검토와 복구를 위한 캐시일 뿐이며, 기준 데이터로 간주하지 않는다.
 
 2026-10-13 사용자 요청으로 추가한 **계정 없는 기기 모드(`/guest`)**는 예외다. 이 모드를 명시적으로 선택하면 `memoney:guest:<id>:` 저장 공간의 localStorage가 해당 기기 장부의 기준 저장소다. 기존 웹 장부·계정별 캐시를 가져오지 않고, 로그인한 공유 장부의 D1 우선 규칙은 유지한다.

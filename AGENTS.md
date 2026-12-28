@@ -1,5 +1,9 @@
 # MyWallet 에이전트 작업 규칙
 
+작업 시작·재개·복구 시 [MEMEMO Google 메모 동기화 공통 기준](../docs/MEMEMO_GOOGLE_SYNC.md)을 먼저 확인한다. 이 문서가 MEMEMO Lead의 단일 기준이다. 단독 작업본에서는 등록된 허브의 `MEMEMO-DEV/docs/MEMEMO_GOOGLE_SYNC.md`를 찾는다.
+
+모든 제품에서 Google 로그인이 MEMEMO 로그인이다. 같은 계정의 갱신·복원에는 계정 재선택이나 추가 인증을 요구하지 않는다. 메모 전송 규칙은 PC·Android 메메모에만 적용한다. 메머니 장부는 기존 저장소와 권한을 유지한다.
+
 기능·데이터 작업에는 [개발 규칙](Docs/development-rules.md)과 [동기화 규칙](Docs/sync-rules.md)을 따른다. 기존 사용자 파일과 `.wrangler` 상태는 요청 없이 정리하거나 덮어쓰지 않는다.
 
 ## 웹앱 호스팅·설치 로고 변환
