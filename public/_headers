@@ -8,6 +8,10 @@
   Cross-Origin-Opener-Policy: same-origin-allow-popups
 /sw.js
   Cache-Control: no-cache
+/images/met-sleep.gif
+  Cache-Control: no-cache
+/images/met-meow.gif
+  Cache-Control: no-cache
 /*.webmanifest
   Cache-Control: no-cache
 /mewallet-v1-*

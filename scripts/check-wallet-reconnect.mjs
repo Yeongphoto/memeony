@@ -29,6 +29,10 @@ async function fixture(mode='ok'){
  console.log(`Checking fixture: ${mode}`);
  const context=await browser.createBrowserContext(),page=await context.newPage();await page.setViewport({width:411,height:900});
  page.setDefaultTimeout(10000);
+ await page.evaluateOnNewDocument(id=>{
+  localStorage.setItem(`memoney:user:${id}:google-profile-login:v1`,'1');
+  localStorage.setItem('memoney:usage-guide:v1:completed','1');
+ },scope.user.id);
  const state={mode,dataFails:0,calls:0,active:0,peak:0,writes:0,expired:false,logoutFails:false,delay:0,successful:0,meowDelay:0};
  await page.setRequestInterception(true);
  page.on('request',async request=>{
@@ -45,6 +49,9 @@ async function fixture(mode='ok'){
    else if(current==='server'){status=503;data={error:'WALLET_UNAVAILABLE'};}
    else{data=scope;state.successful++;}
    state.active--;
+  }else if(url.pathname==='/api/wallet/encrypted'){
+   state.checkedProtection=true;
+   data={enabled:false,active:false};
   }else if(url.pathname==='/api/data'){
    if(state.dataFails-->0){status=503;data={error:'WALLET_UNAVAILABLE'};}
    else data=state.payload||{transactions:[],assets:[],plans:[],recurringRules:[],deletedRecurringTxs:[],budget:500000,updatedAt:1234};
@@ -94,8 +101,13 @@ try{
     return original.call(this,k,v);
    };
   },{scope,quota});
-  await f.page.goto(origin+'/wallet');await f.page.waitForSelector('.wallet-connection-screen',{hidden:true});
-  assert(await f.page.$('.app-header'));assert.equal(f.state.calls,1,'Storage quota must not cause a reconnect loop');
+  await f.page.goto(origin+'/wallet');await f.page.waitForSelector('.app-header',{visible:true});
+  await f.page.waitForSelector('.wallet-connection-screen',{hidden:true});
+  const initialCalls=f.state.calls;
+  const expectedCalls=f.state.checkedProtection?2:1;
+  assert(initialCalls===expectedCalls||initialCalls===expectedCalls+1,'Allow one extra request for a StrictMode remount');
+  await sleep(1100);
+  assert.equal(f.state.calls,initialCalls,'Storage quota must not cause a reconnect loop');
   const result=await f.page.evaluate(()=>({failures:window.quotaFailures,backups:Object.keys(localStorage).filter(k=>k.includes(':backup:')).map(k=>localStorage.getItem(k)),snapshot:JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.endsWith(':mywallet:v2'))))}));
   assert(result.failures>0);assert.deepEqual(result.backups,['preserved-backup'],'Keep existing backups without adding timestamp copies');
   if(quota==='backup')assert.equal(result.snapshot.budget,500000,'A backup quota failure must not prevent caching authoritative data');
@@ -121,6 +133,11 @@ try{
   const completedAt=Date.now();
   assert.equal(await f.page.$eval('.app-header',e=>getComputedStyle(e).visibility),'hidden');
   assert((await f.page.$eval('.wallet-connection-met img:not([style*="hidden"])',e=>e.src)).endsWith('/met-meow.gif'));
+  assert(await f.page.$eval('.wallet-connection-met',frame=>{
+   const [sleep,meow]=frame.querySelectorAll('img');
+   const first=sleep.getBoundingClientRect(),second=meow.getBoundingClientRect();
+   return meow.naturalWidth===512&&meow.naturalHeight===670&&first.top===second.top&&first.left===second.left&&first.width===second.width;
+  }),'Sleep and meow must share the same ground line');
   if(process.argv.includes('--screenshots')&&mode==='network')await f.page.screenshot({path:'android/build/connection-meow-phone.png'});
   await f.page.waitForSelector('.wallet-connection-screen',{hidden:true});
   const duration=Date.now()-completedAt;assert(duration>=500&&duration<1300,`Completion display duration: ${duration}ms`);
@@ -157,7 +174,8 @@ try{
   const f=await fixture();await f.page.goto(origin+'/wallet');await f.page.waitForSelector('.app-header');await f.page.waitForSelector('.wallet-connection-screen',{hidden:true});f.state.logoutFails=true;
   await f.page.evaluate(()=>window.dispatchEvent(new Event('memoney:wallet-logout')));await f.page.waitForSelector('.wallet-connection-status');
   assert(await f.page.$eval('.wallet-connection-status',e=>e.textContent.includes('로그아웃')));assert.equal(await f.page.$('.app-header'),null);
-  f.state.logoutFails=false;await f.page.click('.wallet-connection-status button');await f.page.waitForSelector('.signin-local');assert.equal(f.state.writes,2);checks++;await f.close();
+  f.state.logoutFails=false;await f.page.click('.wallet-connection-status button');await f.page.waitForSelector('.app-header',{visible:true});
+  assert.equal(new URL(f.page.url()).pathname,'/guest');assert.equal(f.state.writes,2);checks++;await f.close();
  }
  }
  console.log(JSON.stringify({checks,transientRecovery:true,sleepThenMeow:true,completionDelayMs:700,unsavedFormPreserved:true,expiredSessionRequiresLogin:true,financialWrites:0}));

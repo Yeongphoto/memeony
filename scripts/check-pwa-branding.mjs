@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root));
+assert(!existsSync(new URL('public/images/1.apk', root)), 'Keep the retired APK with old Met artwork out of the public build');
 for (const path of ['public/favicon.svg', 'public/logo.svg', 'public/logo-icon.svg', 'public/icons', 'public/images/logo-pig-backup.png']) {
   assert(!existsSync(new URL(path, root)), `${path}: retired branding asset must not return`);
 }

@@ -1,4 +1,5 @@
 const CACHE_NAME = 'memoney-v2';
+const MET_ARTWORK = ['/images/met-sleep.gif', '/images/met-meow.gif'];
 const APP_SHELL = [
   '/',
   '/memoney-v1.webmanifest',
@@ -9,7 +10,9 @@ const APP_SHELL = [
   '/mewallet-v1-favicon.ico',
   '/mewallet-v1-apple-touch-icon.png',
   '/mewallet-v1-192.png',
-  '/mewallet-v1-512.png'
+  '/mewallet-v1-512.png',
+  // Replace any cached artwork at these same paths when the worker updates.
+  ...MET_ARTWORK.map(path => new Request(path, { cache: 'reload' }))
 ];
 
 self.addEventListener('install', (event) => {

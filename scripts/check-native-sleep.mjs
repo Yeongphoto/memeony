@@ -33,9 +33,18 @@ try{
    const selector=initial?'.app-loading-met img':'.wallet-connection-met img';
    await page.waitForSelector(selector,{visible:true});
    await page.waitForFunction(selector=>document.querySelector(selector)?.naturalWidth===512,{},selector);
-   const result=await page.$eval(selector,img=>({src:img.src,width:img.parentElement.getBoundingClientRect().width,top:img.parentElement.getBoundingClientRect().top,visible:getComputedStyle(img).visibility}));
-   assert(result.src.endsWith('/met-sleep.gif'));assert(Math.abs(result.width-55.2)<.1);
-   assert.equal(result.visible,'visible');assert(Math.abs(result.top-(900-55.2)/2)<1);
+   const result=await page.$eval(selector,img=>({
+    src:img.src,visible:getComputedStyle(img).visibility,naturalHeight:img.naturalHeight,
+    frame:img.parentElement.getBoundingClientRect().toJSON(),box:img.getBoundingClientRect().toJSON()
+   }));
+   assert(result.src.endsWith('/met-sleep.gif'));assert.equal(result.naturalHeight,670);
+   const {frame,box}=result;
+   assert(Math.abs(frame.width-55.2)<.1);assert(Math.abs(frame.height-55.2)<.1);
+   assert.equal(result.visible,'visible');assert(Math.abs(frame.top-(900-55.2)/2)<1);
+   assert(Math.abs(frame.left-(411-55.2)/2)<1);
+   assert(Math.abs(box.width/frame.width-512/480)<.001);
+   assert(Math.abs((box.left-frame.left)/frame.width+16/480)<.001);
+   assert(Math.abs((box.top-frame.top)/frame.height+48/480)<.001);
    if(initial)assert.equal(await page.$eval('.app-loading-mark',e=>getComputedStyle(e).display),'none');
    else assert.equal(await page.$('.app-loading-screen'),null);
   }else{

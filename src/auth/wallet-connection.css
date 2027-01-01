@@ -14,16 +14,14 @@
   transform: scale(.3);
 }
 .wallet-connection-met > img {
+  /* Both actions share the 480px window at (16, 48) and the floor at y=519. */
   position: absolute;
-  left: -30%;
-  top: -68.75%;
-  width: 160%;
+  left: -3.333333%;
+  top: -10%;
+  width: 106.666667%;
   max-width: none;
   height: auto;
-}
-.wallet-connection-met > img[data-met="meow"] {
-  /* Meow's first-frame floor is 8 source pixels below sleep (527 vs 519). */
-  top: -71.25%;
+  image-rendering: pixelated;
 }
 html[data-native-mememo] .wallet-connection-met {
   width: min(184px, calc(100vw - 48px));
